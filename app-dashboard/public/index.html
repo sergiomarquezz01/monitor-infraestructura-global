@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Global Infra Monitor</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <h1>🛰️ MONITOR DE INFRAESTRUCTURA GLOBAL</h1>
+    <div id="lista"></div>
+
+    <script>
+        async function actualizar() {
+            try {
+                const res = await fetch('/api/status');
+                const datos = await res.json();
+                const lista = document.getElementById('lista');
+                lista.innerHTML = ''; 
+
+                datos.forEach(item => {
+                    const esAlerta = item.estado === 'ALERTA';
+                    const div = document.createElement('div');
+                    div.className = `card ${esAlerta ? 'alerta' : ''}`;
+                    
+                    // Formatear la fecha
+                    const fechaStr = new Date(item.fecha).toLocaleTimeString();
+
+                    div.innerHTML = `
+                        <div class="card-header">
+                            <span class="pais">${item.pais}</span>
+                            <span class="status-dot"></span>
+                        </div>
+                        <div class="latencia">Latencia: <strong>${item.latencia} ms</strong></div>
+                        <div class="fecha">Última actualización: ${fechaStr}</div>
+                    `;
+                    lista.appendChild(div);
+                });
+            } catch (e) {
+                console.error("Error cargando datos", e);
+            }
+        }
+        setInterval(actualizar, 2000);
+        actualizar(); // Carga inicial
+    </script>
+</body>
+</html>
